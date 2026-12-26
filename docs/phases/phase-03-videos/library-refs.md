@@ -1,21 +1,25 @@
 ---
 libs:
   "@nestjs/bullmq":
-    version: "pending-install"
+    version: "^11.0.5"
     context7_id: "/nestjs/bull"
     fetched_at: "2026-12-26T10:52:00-03:00"
   "bullmq":
-    version: "pending-install"
+    version: "^5.81.6"
     context7_id: "/taskforcesh/bullmq"
     fetched_at: "2026-12-26T10:52:00-03:00"
   "@aws-sdk/client-s3":
-    version: "pending-install"
+    version: "^3.1197.0"
     context7_id: "/aws/aws-sdk-js-v3"
     fetched_at: "2026-12-26T10:52:00-03:00"
   "@aws-sdk/s3-request-presigner":
-    version: "pending-install"
+    version: "^3.1197.0"
     context7_id: "/aws/aws-sdk-js-v3"
     fetched_at: "2026-12-26T10:52:00-03:00"
+  "ioredis":
+    version: "^5.11.1"
+    context7_id: "/taskforcesh/bullmq"
+    fetched_at: "2026-12-26T14:48:00-03:00"
 sources_mtime:
   docs/decisions/technical-decisions-phase-03-videos.md: "2026-12-26T11:37:20-03:00"
 ---

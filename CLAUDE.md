@@ -10,9 +10,9 @@ More info in the project overview: [docs/project-plan.md](docs/project-plan.md)
 
 This is a monorepo with two main areas:
 
-- `nestjs-project/` — Backend API (NestJS 11, TypeScript, Express). Contains modules for users, channels, videos, comments, etc.
+- `nestjs-project/` — Backend API (NestJS 11, TypeScript, Express). Contains modules for auth, users, channels, mail, storage, videos, and the standalone video worker.
 - `docs/` — Project documentation, architecture diagrams, and planning.
-- `next-frontend/` (Next.js) — not yet initialized
+- `next-frontend/` (Next.js) — initialized for Phases 01–02 (auth screens; video UI deferred to future phase).
 
 ## Architecture (C4 Container Diagram)
 
@@ -20,11 +20,17 @@ See `docs/diagrams/software-arch.mermaid` for the full diagram. Key containers:
 
 - **Frontend** (Next.js) → calls API via REST, streams from Object Storage
 - **API** (Nest.js) → business rules, auth, reads/writes DB, uploads to storage, publishes jobs to queue, sends emails
-- **Video Worker** (FFmpeg) → consumes jobs from queue, processes videos, updates DB and storage
-- **Database** (PostgreSQL) → users, channels, videos, comments, likes
-- **Object Storage** (S3/MinIO) → video files and thumbnails
-- **Message Queue** (TBD) → video processing job queue
-- **Email Service** (SMTP) → account confirmation and password recovery
+- **Video Worker** (NestJS standalone + FFmpeg) → consumes jobs from BullMQ/Redis, extracts metadata & generates JPEG thumbnails, updates DB and storage
+- **Database** (PostgreSQL 17) → users, channels, refresh/verification tokens, videos
+- **Object Storage** (S3 / MinIO) → private bucket (`streamtube-videos`) for video files and thumbnails
+- **Message Queue** (BullMQ / Redis) → `video-processing` job queue
+- **Email Service** (SMTP / Mailpit) → account confirmation and password recovery
+
+## Videos Module (Phase 03)
+
+- **Upload:** Resumable S3 presigned multipart upload up to 10 GiB (`POST /videos/uploads` → `draft`, `POST /videos/uploads/:videoId/part-urls`, `GET /videos/uploads/:videoId/parts`, `POST /videos/uploads/:videoId/complete` → `processing` + enqueue job, `DELETE /videos/uploads/:videoId` abort, `GET /videos/uploads/:videoId` owner status).
+- **Processing:** Dedicated `video-worker` container (`src/worker.ts` + `WorkerModule`) runs `ffprobe`/`ffmpeg` over internal MinIO presigned GET URLs, writes JPEG thumbnail (`thumbnails/{videoId}/thumb.jpg`), and transitions `status` (`draft → processing → ready | failed`).
+- **Playback & Download:** Public routes by unique 11-char `short_code` (`GET /videos/:shortCode`, `GET /videos/:shortCode/stream` with HTTP Range `206 Partial Content` / `416`, `GET /videos/:shortCode/download` as attachment, `GET /videos/:shortCode/thumbnail` as `image/jpeg`).
 
 ## Docker Networking
 

@@ -438,6 +438,781 @@
           "auth"
         ]
       }
+    },
+    "/videos/uploads": {
+      "post": {
+        "description": "Creates a video draft record with a unique short code and initiates an S3/MinIO multipart upload for files up to 10 GiB.",
+        "operationId": "VideosController_initiateUpload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InitiateUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InitiateUploadResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Initiate a resumable multipart video upload",
+        "tags": [
+          "videos"
+        ]
+      }
+    },
+    "/videos/uploads/{videoId}/part-urls": {
+      "post": {
+        "operationId": "VideosController_getPartUploadUrls",
+        "parameters": [
+          {
+            "name": "videoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignPartUrlsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignPartUrlsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Sign presigned PUT URLs for multipart upload parts",
+        "tags": [
+          "videos"
+        ]
+      }
+    },
+    "/videos/uploads/{videoId}/parts": {
+      "get": {
+        "operationId": "VideosController_listUploadedParts",
+        "parameters": [
+          {
+            "name": "videoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListUploadedPartsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "List already uploaded parts to resume an interrupted upload",
+        "tags": [
+          "videos"
+        ]
+      }
+    },
+    "/videos/uploads/{videoId}/complete": {
+      "post": {
+        "operationId": "VideosController_completeUpload",
+        "parameters": [
+          {
+            "name": "videoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompleteUploadResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Complete a multipart upload and enqueue background processing",
+        "tags": [
+          "videos"
+        ]
+      }
+    },
+    "/videos/uploads/{videoId}": {
+      "delete": {
+        "operationId": "VideosController_abortUpload",
+        "parameters": [
+          {
+            "name": "videoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Abort a draft multipart upload and remove the draft record",
+        "tags": [
+          "videos"
+        ]
+      },
+      "get": {
+        "operationId": "VideosController_getUploadStatus",
+        "parameters": [
+          {
+            "name": "videoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadStatusResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "access-token": []
+          }
+        ],
+        "summary": "Get owner status and processing details for an uploaded video",
+        "tags": [
+          "videos"
+        ]
+      }
+    },
+    "/videos/{shortCode}": {
+      "get": {
+        "operationId": "VideosController_getPublicVideo",
+        "parameters": [
+          {
+            "name": "shortCode",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicVideoResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get public video metadata and media URLs by unique short code",
+        "tags": [
+          "videos"
+        ]
+      }
+    },
+    "/videos/{shortCode}/stream": {
+      "get": {
+        "operationId": "VideosController_streamVideo",
+        "parameters": [
+          {
+            "name": "shortCode",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Full video stream"
+          },
+          "206": {
+            "description": "Partial content video stream"
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "video/mp4": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              },
+              "video/webm": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              },
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "video/mp4": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              },
+              "video/webm": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              },
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "416": {
+            "description": "",
+            "content": {
+              "video/mp4": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              },
+              "video/webm": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              },
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Stream a ready video progressively with HTTP Range support",
+        "tags": [
+          "videos"
+        ]
+      }
+    },
+    "/videos/{shortCode}/download": {
+      "get": {
+        "operationId": "VideosController_downloadVideo",
+        "parameters": [
+          {
+            "name": "shortCode",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Video file attachment stream"
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Download the full video file as an attachment",
+        "tags": [
+          "videos"
+        ]
+      }
+    },
+    "/videos/{shortCode}/thumbnail": {
+      "get": {
+        "operationId": "VideosController_getThumbnail",
+        "parameters": [
+          {
+            "name": "shortCode",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JPEG thumbnail image stream"
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Retrieve the generated JPEG thumbnail for a ready video",
+        "tags": [
+          "videos"
+        ]
+      }
     }
   },
   "info": {
@@ -480,6 +1255,447 @@
       "ResetPasswordDto": {
         "type": "object",
         "properties": {}
+      },
+      "InitiateUploadDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "InitiateUploadResponseDto": {
+        "type": "object",
+        "properties": {
+          "video_id": {
+            "type": "string",
+            "example": "c4f9b7e2-3a1d-4e5b-9f0c-2d1a3b4c5d6e"
+          },
+          "short_code": {
+            "type": "string",
+            "example": "aB3_dE9-xYz"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "processing",
+              "ready",
+              "failed"
+            ],
+            "example": "draft"
+          },
+          "title": {
+            "type": "string",
+            "example": "My Video"
+          },
+          "upload_id": {
+            "type": "string",
+            "example": "s3-multipart-upload-id"
+          },
+          "part_size": {
+            "type": "number",
+            "example": 10485760
+          },
+          "total_parts": {
+            "type": "number",
+            "example": 10
+          },
+          "expires_in": {
+            "type": "number",
+            "example": 3600
+          }
+        },
+        "required": [
+          "video_id",
+          "short_code",
+          "status",
+          "title",
+          "upload_id",
+          "part_size",
+          "total_parts",
+          "expires_in"
+        ]
+      },
+      "SignPartUrlsDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "PartUrlItemDto": {
+        "type": "object",
+        "properties": {
+          "part_number": {
+            "type": "number",
+            "example": 1
+          },
+          "url": {
+            "type": "string",
+            "example": "http://minio:9000/streamtube-videos/..."
+          }
+        },
+        "required": [
+          "part_number",
+          "url"
+        ]
+      },
+      "SignPartUrlsResponseDto": {
+        "type": "object",
+        "properties": {
+          "video_id": {
+            "type": "string",
+            "example": "c4f9b7e2-3a1d-4e5b-9f0c-2d1a3b4c5d6e"
+          },
+          "upload_id": {
+            "type": "string",
+            "example": "s3-multipart-upload-id"
+          },
+          "expires_in": {
+            "type": "number",
+            "example": 3600
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PartUrlItemDto"
+            }
+          }
+        },
+        "required": [
+          "video_id",
+          "upload_id",
+          "expires_in",
+          "parts"
+        ]
+      },
+      "UploadedPartItemDto": {
+        "type": "object",
+        "properties": {
+          "part_number": {
+            "type": "number",
+            "example": 1
+          },
+          "etag": {
+            "type": "string",
+            "example": "\"d41d8cd98f00b204e9800998ecf8427e\""
+          },
+          "size": {
+            "type": "number",
+            "example": 10485760
+          }
+        },
+        "required": [
+          "part_number",
+          "etag",
+          "size"
+        ]
+      },
+      "ListUploadedPartsResponseDto": {
+        "type": "object",
+        "properties": {
+          "video_id": {
+            "type": "string",
+            "example": "c4f9b7e2-3a1d-4e5b-9f0c-2d1a3b4c5d6e"
+          },
+          "upload_id": {
+            "type": "string",
+            "example": "s3-multipart-upload-id"
+          },
+          "part_size": {
+            "type": "number",
+            "example": 10485760
+          },
+          "total_parts": {
+            "type": "number",
+            "example": 10
+          },
+          "uploaded_parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UploadedPartItemDto"
+            }
+          }
+        },
+        "required": [
+          "video_id",
+          "upload_id",
+          "part_size",
+          "total_parts",
+          "uploaded_parts"
+        ]
+      },
+      "CompleteUploadDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CompleteUploadResponseDto": {
+        "type": "object",
+        "properties": {
+          "video_id": {
+            "type": "string",
+            "example": "c4f9b7e2-3a1d-4e5b-9f0c-2d1a3b4c5d6e"
+          },
+          "short_code": {
+            "type": "string",
+            "example": "aB3_dE9-xYz"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "processing",
+              "ready",
+              "failed"
+            ],
+            "example": "processing"
+          },
+          "file_size": {
+            "type": "number",
+            "example": 104857600
+          }
+        },
+        "required": [
+          "video_id",
+          "short_code",
+          "status",
+          "file_size"
+        ]
+      },
+      "VideoMetadataDto": {
+        "type": "object",
+        "properties": {
+          "width": {
+            "type": "number",
+            "example": 1280
+          },
+          "height": {
+            "type": "number",
+            "example": 720
+          },
+          "codec": {
+            "type": "string",
+            "example": "h264"
+          },
+          "audio_codec": {
+            "type": "string",
+            "nullable": true,
+            "example": "aac"
+          },
+          "bitrate": {
+            "type": "number",
+            "nullable": true,
+            "example": 2500000
+          },
+          "fps": {
+            "type": "number",
+            "nullable": true,
+            "example": 30
+          },
+          "format": {
+            "type": "string",
+            "example": "mov,mp4,m4a,3gp,3g2,mj2"
+          }
+        },
+        "required": [
+          "width",
+          "height",
+          "codec",
+          "format"
+        ]
+      },
+      "UploadStatusResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "c4f9b7e2-3a1d-4e5b-9f0c-2d1a3b4c5d6e"
+          },
+          "short_code": {
+            "type": "string",
+            "example": "aB3_dE9-xYz"
+          },
+          "title": {
+            "type": "string",
+            "example": "My Video"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "processing",
+              "ready",
+              "failed"
+            ],
+            "example": "ready"
+          },
+          "file_size": {
+            "type": "number",
+            "example": 104857600
+          },
+          "mime_type": {
+            "type": "string",
+            "example": "video/mp4"
+          },
+          "duration": {
+            "type": "number",
+            "nullable": true,
+            "example": 120.5
+          },
+          "metadata": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VideoMetadataDto"
+              }
+            ]
+          },
+          "processing_error": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "stream_url": {
+            "type": "string",
+            "example": "/videos/aB3_dE9-xYz/stream"
+          },
+          "download_url": {
+            "type": "string",
+            "example": "/videos/aB3_dE9-xYz/download"
+          },
+          "thumbnail_url": {
+            "type": "string",
+            "nullable": true,
+            "example": "/videos/aB3_dE9-xYz/thumbnail"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-12-26T12:00:00.000Z"
+          },
+          "processed_at": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-26T12:00:05.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "short_code",
+          "title",
+          "status",
+          "file_size",
+          "mime_type",
+          "stream_url",
+          "download_url",
+          "created_at"
+        ]
+      },
+      "VideoChannelSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "b1f2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
+          },
+          "name": {
+            "type": "string",
+            "example": "john"
+          },
+          "nickname": {
+            "type": "string",
+            "example": "john"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "nickname"
+        ]
+      },
+      "PublicVideoResponseDto": {
+        "type": "object",
+        "properties": {
+          "short_code": {
+            "type": "string",
+            "example": "aB3_dE9-xYz"
+          },
+          "url": {
+            "type": "string",
+            "example": "/videos/aB3_dE9-xYz"
+          },
+          "title": {
+            "type": "string",
+            "example": "My Video"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "processing",
+              "ready",
+              "failed"
+            ],
+            "example": "ready"
+          },
+          "file_size": {
+            "type": "number",
+            "example": 104857600
+          },
+          "mime_type": {
+            "type": "string",
+            "example": "video/mp4"
+          },
+          "duration": {
+            "type": "number",
+            "nullable": true,
+            "example": 120.5
+          },
+          "metadata": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VideoMetadataDto"
+              }
+            ]
+          },
+          "stream_url": {
+            "type": "string",
+            "example": "/videos/aB3_dE9-xYz/stream"
+          },
+          "download_url": {
+            "type": "string",
+            "example": "/videos/aB3_dE9-xYz/download"
+          },
+          "thumbnail_url": {
+            "type": "string",
+            "nullable": true,
+            "example": "/videos/aB3_dE9-xYz/thumbnail"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/VideoChannelSummaryDto"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-12-26T12:00:00.000Z"
+          },
+          "processed_at": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-26T12:00:05.000Z"
+          }
+        },
+        "required": [
+          "short_code",
+          "url",
+          "title",
+          "status",
+          "file_size",
+          "mime_type",
+          "stream_url",
+          "download_url",
+          "channel",
+          "created_at"
+        ]
       },
       "ApiErrorEnvelope": {
         "type": "object",

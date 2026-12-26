@@ -13,6 +13,9 @@ docker compose ps   # all services must show status "running"
 Then verify each infrastructure service is actually ready to accept connections — not just running:
 
 - **PostgreSQL:** `docker compose exec db pg_isready -U streamtube` — expect `accepting connections`
+- **Redis:** `docker compose exec redis redis-cli ping` — expect `PONG`
+- **MinIO:** `docker compose ps minio` — expect `healthy` (`minio-init` exits 0 after creating `streamtube-videos`)
+- **Video Worker:** `docker compose logs --tail 20 video-worker` — expect `Video worker listening on queue "video-processing"`
 
 Only start the NestJS dev server (`npm run start:dev`) when the user **explicitly** asks to run the application — never as part of "start the environment".
 
@@ -32,8 +35,13 @@ docker compose exec nestjs-api npm run start:dev
 ```
 
 Services:
-- `nestjs-api` — NestJS API, port `3000`
+- `nestjs-api` — NestJS API, port `3000` (includes `ffmpeg`/`ffprobe` for integration tests)
+- `video-worker` — Standalone NestJS BullMQ worker (`src/worker.ts` + `WorkerModule`) with `ffmpeg`/`ffprobe`
 - `db` — PostgreSQL 17, port `5432`, database `streamtube`, user/password `streamtube`
+- `mailpit` — SMTP capture, ports `1025` (SMTP) and `8025` (Web UI)
+- `minio` — S3-compatible object storage (`pgsty/minio:latest` mirror), ports `9000` (API) and `9001` (console)
+- `minio-init` — One-shot `pgsty/mc:latest` init container creating bucket `streamtube-videos`
+- `redis` — Redis 7 (`--appendonly yes`), port `6379` (BullMQ backend)
 
 All verification and teardown commands run on the **host machine**:
 
@@ -62,6 +70,8 @@ docker compose down
 npm run start:dev                        # Dev server with hot-reload
 npm run build                            # Compile to dist/
 npm run start:prod                       # Run compiled build
+npm run start:worker                     # Run compiled video worker
+npm run start:worker:dev                 # Run video worker via ts-node
 
 npm test                                 # Unit tests
 npm run test:watch                       # Unit tests in watch mode
@@ -146,8 +156,28 @@ Whenever possible, prefer storing only the bare address in `.env` and composing 
 
 NestJS with standard module structure. Source lives in `src/`, compiled output in `dist/`.
 
-- Each domain feature gets its own module (e.g., `UsersModule`, `VideosModule`) registered in `AppModule`
+- Each domain feature gets its own module (e.g., `UsersModule`, `VideosModule`, `StorageModule`) registered in `AppModule`
 - Controllers handle HTTP routing; Services hold business logic; both are scoped to their module
+- `src/worker.ts` boots `WorkerModule` as a standalone NestJS application context (`NestFactory.createApplicationContext`) with no HTTP server
+
+## Videos Module & Processing Pipeline (Phase 03)
+
+- **Modules:** `src/storage/` (`StorageModule`, `StorageService` — dual `S3Client` for internal `S3_ENDPOINT` and presigned `S3_PUBLIC_ENDPOINT`, `forcePathStyle: true`, `requestChecksumCalculation: 'WHEN_REQUIRED'`), `src/videos/` (`VideosModule`, `VideosController`, `VideoUploadsService`, `VideosService`, `MediaProcessorService`, `Video` entity, `short-code.util.ts`, `range-parser.util.ts`, `exceptions/`), and `src/worker/` (`WorkerModule`, `VideoProcessingProcessor`).
+- **Database:** `videos` table (migration `CreateVideos`), FK `channel_id → channels.id` (`ON DELETE CASCADE`), unique 11-char `short_code`, `video_status_enum` (`draft`, `processing`, `ready`, `failed`), `file_size` (`bigint` up to 10 GiB), `duration`, `metadata` (`jsonb`), `storage_key`, `thumbnail_key`, `upload_id`, `processing_error`, `processed_at`.
+- **Queue:** BullMQ on Redis (`video-processing` queue, `process-video` job, 3 attempts, exponential backoff `2000ms`, `UnrecoverableError` on invalid/corrupt media, prefix via `BULLMQ_PREFIX`).
+- **Authenticated upload endpoints:**
+  - `POST /videos/uploads` — validates MIME & 10 GiB cap, creates `draft` video, starts S3 multipart upload
+  - `POST /videos/uploads/:videoId/part-urls` — signs batch presigned `PUT` part URLs (throttle `120/60s`)
+  - `GET /videos/uploads/:videoId/parts` — lists uploaded parts from S3/MinIO for resumability
+  - `POST /videos/uploads/:videoId/complete` — completes multipart upload, verifies via `HeadObject`, sets `processing`, enqueues job
+  - `DELETE /videos/uploads/:videoId` — aborts multipart upload and deletes draft row
+  - `GET /videos/uploads/:videoId` — returns owner status/metadata/errors across all states
+- **Public playback & download endpoints (`@Public()`, `@SkipThrottle()` on binary streams):**
+  - `GET /videos/:shortCode` — metadata and media URLs (only when `ready`, `409 VIDEO_NOT_READY` otherwise)
+  - `GET /videos/:shortCode/stream` — progressive HTTP Range streaming (`206 Partial Content`, `416`, `200`)
+  - `GET /videos/:shortCode/download` — full video stream with `Content-Disposition: attachment`
+  - `GET /videos/:shortCode/thumbnail` — generated JPEG thumbnail stream (`image/jpeg`)
+- **Env vars:** `S3_ENDPOINT`, `S3_PUBLIC_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET`, `S3_PRESIGNED_URL_EXPIRES_IN`, `VIDEO_MAX_FILE_SIZE_BYTES`, `VIDEO_MULTIPART_PART_SIZE_BYTES`, `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `BULLMQ_PREFIX`, `WORKER_CONCURRENCY`.
 
 ## Code Conventions
 
