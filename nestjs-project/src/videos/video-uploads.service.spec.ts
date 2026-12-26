@@ -18,6 +18,7 @@ import {
   DEFAULT_JOB_ATTEMPTS,
   DEFAULT_JOB_BACKOFF_DELAY_MS,
   PROCESS_VIDEO_JOB,
+  type ProcessVideoJobPayload,
   S3_MAX_PARTS,
 } from './videos.constants';
 
@@ -98,7 +99,7 @@ describe('VideoUploadsService (unit)', () => {
       dataSource as unknown as DataSource,
       channelsService as unknown as ChannelsService,
       storageService as unknown as StorageService,
-      queue as unknown as Queue,
+      queue as unknown as Queue<ProcessVideoJobPayload>,
       {
         endpoint: 'http://minio:9000',
         publicEndpoint: 'http://minio:9000',
