@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { execFile } from 'node:child_process';
 import { rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -14,8 +15,14 @@ describe('MediaProcessorService (integration)', () => {
   const service = new MediaProcessorService();
   const sampleVideoPath = join(tmpdir(), `streamtube-test-${Date.now()}.mp4`);
   const bogusFilePath = join(tmpdir(), `streamtube-bogus-${Date.now()}.mp4`);
+  let logSpies: jest.SpyInstance[] = [];
 
   beforeAll(async () => {
+    logSpies = [
+      jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined),
+      jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined),
+      jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined),
+    ];
     await execFileAsync('ffmpeg', [
       '-y',
       '-f',
@@ -39,6 +46,9 @@ describe('MediaProcessorService (integration)', () => {
   });
 
   afterAll(async () => {
+    for (const spy of logSpies) {
+      spy.mockRestore();
+    }
     await rm(sampleVideoPath, { force: true });
     await rm(bogusFilePath, { force: true });
   });

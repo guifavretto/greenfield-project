@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Job, UnrecoverableError } from 'bullmq';
@@ -38,8 +39,14 @@ describe('VideoProcessingProcessor (integration - DB + MinIO + FFmpeg)', () => {
   let validVideoBuffer: Buffer;
   const sampleVideoPath = join(tmpdir(), `streamtube-worker-${Date.now()}.mp4`);
   const createdKeys: string[] = [];
+  let logSpies: jest.SpyInstance[] = [];
 
   beforeAll(async () => {
+    logSpies = [
+      jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined),
+      jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined),
+      jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined),
+    ];
     await execFileAsync('ffmpeg', [
       '-y',
       '-f',
@@ -94,6 +101,9 @@ describe('VideoProcessingProcessor (integration - DB + MinIO + FFmpeg)', () => {
   });
 
   afterAll(async () => {
+    for (const spy of logSpies) {
+      spy.mockRestore();
+    }
     await rm(sampleVideoPath, { force: true });
     await moduleRef.close();
     await dataSource.destroy();

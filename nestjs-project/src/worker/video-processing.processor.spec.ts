@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { Job, UnrecoverableError } from 'bullmq';
 import { Repository } from 'typeorm';
 import { StorageService } from '../storage/storage.service';
@@ -35,6 +36,21 @@ describe('VideoProcessingProcessor (unit)', () => {
   let mediaProcessor: jest.Mocked<
     Pick<MediaProcessorService, 'extractMetadata' | 'generateThumbnail'>
   >;
+  let logSpies: jest.SpyInstance[] = [];
+
+  beforeAll(() => {
+    logSpies = [
+      jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined),
+      jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined),
+      jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined),
+    ];
+  });
+
+  afterAll(() => {
+    for (const spy of logSpies) {
+      spy.mockRestore();
+    }
+  });
 
   beforeEach(() => {
     videoRepo = {

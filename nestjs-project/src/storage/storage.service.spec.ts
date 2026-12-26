@@ -12,6 +12,7 @@ import {
   S3Client,
   UploadPartCommand,
 } from '@aws-sdk/client-s3';
+import { Logger } from '@nestjs/common';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Readable } from 'node:stream';
 import { StorageOperationFailedException } from '../videos/exceptions';
@@ -42,6 +43,21 @@ describe('StorageService (unit)', () => {
   let internalDestroy: jest.Mock;
   let presignDestroy: jest.Mock;
   let service: StorageService;
+  let logSpies: jest.SpyInstance[] = [];
+
+  beforeAll(() => {
+    logSpies = [
+      jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined),
+      jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined),
+      jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined),
+    ];
+  });
+
+  afterAll(() => {
+    for (const spy of logSpies) {
+      spy.mockRestore();
+    }
+  });
 
   beforeEach(() => {
     jest.clearAllMocks();
