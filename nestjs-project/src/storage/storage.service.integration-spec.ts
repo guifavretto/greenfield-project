@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import storageConfig from '../config/storage.config';
@@ -7,8 +8,14 @@ import { StorageService } from './storage.service';
 describe('StorageService (integration)', () => {
   let storageService: StorageService;
   const createdKeys: string[] = [];
+  let logSpies: jest.SpyInstance[] = [];
 
   beforeAll(async () => {
+    logSpies = [
+      jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined),
+      jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined),
+      jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined),
+    ];
     const moduleRef = await Test.createTestingModule({
       imports: [
         ConfigModule.forRoot({
@@ -27,6 +34,12 @@ describe('StorageService (integration)', () => {
     while (createdKeys.length > 0) {
       const key = createdKeys.pop()!;
       await storageService.deleteObject(key).catch(() => undefined);
+    }
+  });
+
+  afterAll(() => {
+    for (const spy of logSpies) {
+      spy.mockRestore();
     }
   });
 

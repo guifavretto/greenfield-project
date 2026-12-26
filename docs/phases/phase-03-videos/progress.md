@@ -65,5 +65,5 @@
 
 ### SI-03.12 — Documentation Sync, Final DoD & Git Flow Merge to `dev`
 - **Status:** completed
-- **Tests:** Full verification gate passing (`npm test`, `npm run test:e2e`, `npx tsc --noEmit`, `npm run build`, `npm run openapi:export`; Phase 03 files clean under ESLint)
-- **Observations:** Updated `docs/diagrams/software-arch.mermaid` (`TBD` → `BullMQ / Redis`), `CLAUDE.md`, `GEMINI.md`, `nestjs-project/CLAUDE.md`, `nestjs-project/GEMINI.md`, and `library-refs.md`. Ported AI foundation to Antigravity conventions (`.agents/`, `GEMINI.md`). Pre-existing Phase 02 ESLint errors in untouched `src/auth/`, `src/mail/`, `src/channels/`, `src/common/`, `src/config/`, `src/users/`, and `test/auth.e2e-spec.ts` were left untouched per scope limits.
+- **Tests:** Full verification gate passing (`npm test`, `npm run test:e2e`, `npx tsc --noEmit`, `npm run lint`, `npm run build`, `npm run openapi:export` — all exit code 0)
+- **Observations:** Updated `docs/diagrams/software-arch.mermaid` (`TBD` → `BullMQ / Redis`), `CLAUDE.md`, `GEMINI.md`, `nestjs-project/CLAUDE.md`, `nestjs-project/GEMINI.md`, and `library-refs.md`. Ported AI foundation to Antigravity conventions (`.agents/`, `GEMINI.md`). Resolved pre-existing ESLint errors via strict typing in `channels.service.ts` and `create-test-data-source.ts`, unused variable/import cleanup, and a test-only override in `eslint.config.mjs`. Silenced expected error logs in negative-path video/storage/worker tests.
